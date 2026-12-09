@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long-Tail Scout — Solana tokens, momentum + risk in plain English</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;
+        --green:#3fb950;--red:#f85149;--amber:#d29922;--accent:#58a6ff}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5}
+  header,main,footer{max-width:1080px;margin:0 auto;padding:20px}
+  h1{margin:0 0 4px;font-size:1.9rem} .sub{color:var(--muted);margin:0}
+  #banner{display:none;background:#3a2d04;border:1px solid var(--amber);color:#f0d48a;
+    border-radius:8px;padding:10px 14px;margin:16px 0;font-weight:600}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+  input,select,button{background:var(--card);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:9px 12px;font-size:.95rem}
+  button{cursor:pointer} button:hover{border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card.held{border-color:var(--green)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .name{font-weight:700;font-size:1.05rem} .sym{color:var(--muted);font-weight:400}
+  .score{font-size:1.6rem;font-weight:800;color:var(--accent)}
+  .score small{font-size:.7rem;color:var(--muted);font-weight:400;display:block;text-align:right}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:10px 0;font-size:.9rem}
+  .stats span{color:var(--muted)} .up{color:var(--green)} .down{color:var(--red)}
+  .flag{border-radius:8px;padding:8px 10px;margin:6px 0;font-size:.88rem}
+  .flag b{display:block} .high{background:#3d1114;border:1px solid var(--red)}
+  .medium{background:#3a2d04;border:1px solid var(--amber)}
+  .info{background:#0f2a1a;border:1px solid var(--green)}
+  .why{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;font-size:.92rem}
+  .why b{color:var(--accent)} .addr{font-size:.78rem;color:var(--muted);word-break:break-all}
+  a{color:var(--accent)} section{margin:34px 0} h2{border-bottom:1px solid var(--line);padding-bottom:6px}
+  .muted{color:var(--muted)} footer{color:var(--muted);font-size:.88rem}
+  #wallet-result{margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔭 Long-Tail Scout</h1>
+  <p class="sub">Trending and newly active Solana long-tail tokens — momentum score
+     <em>and</em> plain-English risk flags, before you ever connect a wallet.</p>
+  <div id="banner"></div>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Filter by name or symbol…" aria-label="Filter tokens">
+    <select id="sort" aria-label="Sort tokens">
+      <option value="score">Sort: momentum score</option>
+      <option value="volume">Sort: 24h volume</option>
+      <option value="change">Sort: 24h price change</option>
+      <option value="liquidity">Sort: liquidity</option>
+    </select>
+    <button id="refresh">↻ Refresh</button>
+  </div>
+</header>
+<main>
+  <div id="board" class="grid"><p class="muted">Loading board…</p></div>
+
+  <section>
+    <h2>👛 Wallet watch (read-only)</h2>
+    <p class="muted">Paste a public Solana address to highlight which board tokens it
+       already holds. Read-only via Solana RPC — no connection, no signing, never a seed phrase.
+       Try <code>demo</code> to see it with sample data.</p>
+    <div class="controls">
+      <input id="wallet" size="46" placeholder="Solana address (or: demo)" aria-label="Solana wallet address">
+      <button id="watch">Watch wallet</button>
+    </div>
+    <div id="wallet-result"></div>
+  </section>
+
+  <section>
+    <h2>📐 Methodology — no black box</h2>
+    <p><strong>Momentum score (0–100)</strong> = four capped components of 25 points:
+       <em>turnover</em> (24h volume ÷ pool liquidity, full points at 3×),
+       <em>price move</em> (absolute 24h change, capped at 100%),
+       <em>depth</em> (log-scaled liquidity, $1k→0 pts, $1M→25 pts), and
+       <em>participation</em> (log-scaled 24h transactions, 10→0, 10k→25).
+       Missing data scores 0 for that component and is shown as missing — never guessed.</p>
+    <p><strong>Risk flags</strong> are published rules: liquidity under $10k/$50k,
+       24h moves beyond ±50%/±25%, volume ≥5× liquidity, market cap under $100k/$1M,
+       under 100/500 holders, pools younger than a day/a week, or a missing contract address.</p>
+    <p><strong>“Why is this moving?”</strong> is generated only from the numbers on the card —
+       price change, volume, turnover and transaction count. No predictions, no recommendations.</p>
+  </section>
+</main>
+<footer>
+  <p>Data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>
+     (onchain Solana pools) · Wallet reads via Solana JSON-RPC · Built for the
+     CoinGecko Long Tail Hackathon (Superteam Earn).</p>
+  <p><strong>Not financial advice.</strong> Long-tail tokens are extremely risky and most go to zero.
+     This tool is for analytics and education only.</p>
+</footer>
+<script>
+let tokens = [], heldMints = new Set();
+const fmt$ = v => v == null ? "—" : "$" + Number(v).toLocaleString(undefined,{maximumFractionDigits: v<1?6:0});
+const fmtPct = v => v == null ? "—" : (v>=0?"+":"") + v.toFixed(1) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function spark(points){
+  if(!points || points.length < 2) return "";
+  const w=280,h=44,min=Math.min(...points),max=Math.max(...points),rng=(max-min)||1;
+  const pts = points.map((p,i)=>`${(i/(points.length-1)*w).toFixed(1)},${(h-3-((p-min)/rng)*(h-6)).toFixed(1)}`).join(" ");
+  const up = points[points.length-1] >= points[0];
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="${pts}" fill="none" stroke="${up?"#3fb950":"#f85149"}" stroke-width="2"/></svg>`;
+}
+
+function card(t){
+  const held = t.address && heldMints.has(t.address);
+  const flags = t.risk_flags.map(f =>
+    `<div class="flag ${f.severity}"><b>${f.severity==="high"?"🔴":f.severity==="medium"?"🟠":"🟢"} ${esc(f.title)}</b>${esc(f.explanation)}</div>`).join("");
+  const comp = Object.entries(t.score.components)
+    .map(([k,v]) => `${k.replace("_"," ")} ${v==null?"n/a":v}`).join(" · ");
+  return `<article class="card ${held?"held":""}">
+    <div class="row"><div class="name">${esc(t.name)} <span class="sym">${esc(t.symbol)}</span>
+      ${held?' <span class="up">● in watched wallet</span>':""}</div>
+      <div class="score">${t.score.total}<small>momentum / ${t.score.max_possible}</small></div></div>
+    ${spark(t.sparkline)}
+    <div class="stats">
+      <div><span>Price</span><br>${fmt$(t.price_usd)}</div>
+      <div><span>24h change</span><br><b class="${(t.price_change_24h??0)>=0?"up":"down"}">${fmtPct(t.price_change_24h)}</b></div>
+      <div><span>24h volume</span><br>${fmt$(t.volume_24h_usd)}</div>
+      <div><span>Liquidity</span><br>${fmt$(t.liquidity_usd)}</div>
+      <div><span>Market cap</span><br>${fmt$(t.market_cap_usd ?? t.fdv_usd)}</div>
+      <div><span>24h txns</span><br>${t.txns_24h==null?"—":t.txns_24h.toLocaleString()}</div>
+    </div>
+    <div class="why"><b>Why is this moving?</b><br>${esc(t.why_moving)}</div>
+    ${flags}
+    <p class="muted" style="font-size:.82rem">Score parts: ${esc(comp)}</p>
+    ${t.address?`<p class="addr">Mint: ${esc(t.address)}<br>
+      <a href="${esc(t.explorer_url)}" target="_blank" rel="noopener">View on Solscan ↗</a></p>`:""}
+  </article>`;
+}
+
+function render(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const sort = document.getElementById("sort").value;
+  const key = {score:t=>t.score.total, volume:t=>t.volume_24h_usd??-1,
+               change:t=>Math.abs(t.price_change_24h??0), liquidity:t=>t.liquidity_usd??-1}[sort];
+  const list = tokens.filter(t => (t.name+" "+t.symbol).toLowerCase().includes(q))
+                     .sort((a,b)=>key(b)-key(a));
+  document.getElementById("board").innerHTML =
+    list.length ? list.map(card).join("") : '<p class="muted">No tokens match.</p>';
+}
+
+async function load(){
+  const r = await fetch("/api/board"); const data = await r.json();
+  tokens = data.tokens || [];
+  const banner = document.getElementById("banner");
+  if(data.mode === "demo"){ banner.style.display="block";
+    banner.textContent = "⚠️ DEMO MODE — fictional sample data. Set COINGECKO_API_KEY for live CoinGecko data."; }
+  else if(data.mode === "error"){ banner.style.display="block";
+    banner.textContent = "⚠️ Live data unavailable right now: " + (data.error||"unknown error"); }
+  else banner.style.display = "none";
+  render();
+}
+
+async function watch(){
+  const addr = document.getElementById("wallet").value.trim();
+  const out = document.getElementById("wallet-result");
+  if(!addr){ out.textContent = "Enter an address first."; return; }
+  out.textContent = "Reading wallet (read-only)…";
+  const r = await fetch("/api/wallet?address=" + encodeURIComponent(addr));
+  const data = await r.json();
+  if(!r.ok){ out.textContent = "⚠️ " + (data.error || "Lookup failed."); return; }
+  heldMints = new Set(data.holdings.map(h=>h.mint));
+  const overlap = tokens.filter(t=>t.address && heldMints.has(t.address));
+  out.innerHTML = `<p>${data.demo?"<b>Demo wallet.</b> ":""}${data.holdings.length} token account(s) found. ` +
+    (overlap.length ? `On the board now: <b>${overlap.map(t=>esc(t.symbol)).join(", ")}</b> (highlighted above).`
+                    : "None of its tokens are on the current board.") + "</p>";
+  render();
+}
+
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("sort").addEventListener("change", render);
+document.getElementById("refresh").addEventListener("click", load);
+document.getElementById("watch").addEventListener("click", watch);
+load();
+</script>
+</body>
+</html>
