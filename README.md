@@ -1,5 +1,7 @@
 # 🔭 Long-Tail Scout
 
+**▶ Live demo:** https://long-tail-scout.onrender.com (free tier, first load may take 30-60s to wake)
+
 **Solana long-tail tokens with a momentum score *and* plain-English risk flags —
 before you ever connect a wallet.**
 
